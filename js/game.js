@@ -1,7 +1,7 @@
 // Regras: estado, relógio, pedidos, nota, dinheiro, contas e salvamento
 const novo=()=>({v:1,dia:1,min:540,din:320,rep:5,seq:1,tint:0,
  ins:{ipa:1000,primer:100,lixa:100,shade:0},resina:{padrao:500,agua:0,pro:0},tintas:{preto:100,branco:100,vermelho:100,azul:100,amarelo:100,marrom:100,pele:100,prata:100},
- eq:Object.fromEntries(Object.keys(EQUIP).map(k=>[k,0])),packs:['inicio'],ofertas:[],pedidos:[],jobs:[],vitrine:[],contas:[],uso:{luz:0,agua:0},bandeira:0,
+ eq:Object.fromEntries(Object.keys(EQUIP).map(k=>[k,0])),packs:['inicio'],ofertas:[],pedidos:[],jobs:[],vitrine:[],mix:[],contas:[],uso:{luz:0,agua:0},bandeira:0,
  chegadas:[],hist:[],hoje:{ganho:0,gasto:0,gorjeta:0},stats:{feitas:0,amou:0},visto:{}});
 let G=novo();
 const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],brl=v=>(v<0?'−':'')+'R$ '+Math.abs(Math.round(v)).toLocaleString('pt-BR');
@@ -15,8 +15,10 @@ const Jogo={
  // pedidos
  criar(tut){const cli=tut?CLIENTS[8]:pick(CLIENTS.filter(c=>c.exig<52+G.rep*.7)),mod=tut?'slime':pick(this.modelos()),M=MODELS[mod],livre=!tut&&Math.random()<.27,o={id:G.seq++,cli:cli.i,modelo:mod,exig:cli.exig,cores:{},tema:null};
   if(livre)o.tema=pick(Object.keys(THEMES));else{const ks=Object.keys(M.partes).filter(k=>k!=='base'),n=tut?3:Math.max(2,Math.round(ks.length*R(.55,1)));const sh=ks.slice().sort(()=>Math.random()-.5).slice(0,n);
-   for(const k of ks)if(tut||sh.includes(k)){let c=M.partes[k][1];const own=c.filter(x=>x in G.tintas);if(own.length&&Math.random()<.75)c=own;o.cores[k]=pick(c)}if(tut)o.cores={corpo:'azul',olhos:'branco',coroa:'amarelo'}}
-  o.preco=Math.round(M.preco*(.95+G.rep/160+R(0,.18)+(cli.exig-50)/220)/5)*5;o.prazo=tut?3:Math.random()<.2?1:Math.random()<.5?2:3;return o},
+   for(const k of ks)if(tut||sh.includes(k)){let c=M.partes[k][1];const own=c.filter(x=>Mix.tem(x));if(own.length&&Math.random()<.75)c=own;o.cores[k]=pick(c)}if(tut)o.cores={corpo:'azul',olhos:'branco',coroa:'amarelo'};
+   // às vezes o cliente quer um tom que só sai de mistura, e paga mais por isso
+   if(!tut&&G.rep>=8&&Math.random()<.35){const op=Object.keys(o.cores).flatMap(k=>PAINTS.filter(p=>p.tom&&M.partes[k][1].includes(p.prox)).map(p=>[k,p.id]));if(op.length){const [k,c]=pick(op);o.cores[k]=c;o.tom=1}}}
+  o.preco=Math.round(M.preco*(.95+G.rep/160+R(0,.18)+(cli.exig-50)/220)*(o.tom?1.15:1)/5)*5;o.prazo=tut?3:Math.random()<.2?1:Math.random()<.5?2:3;return o},
  aceitar(id){const i=G.ofertas.findIndex(o=>o.id===id),o=G.ofertas.splice(i,1)[0];o.venc=G.dia+o.prazo;G.pedidos.push(o);Som.clique();save()},
  recusar(id){G.ofertas=G.ofertas.filter(o=>o.id!==id);save()},
  sorteia(){const n=2+Math.floor(G.rep/28);G.chegadas=Array.from({length:n},(_,i)=>Math.round(R(555,1020))).sort((a,b)=>a-b)},
@@ -31,8 +33,8 @@ const Jogo={
   n.impressao=cl((LAYERS[j.camada].q+j.det)/100);const b=B.bumps(m,F),sd=B.mean(m,i=>F.sand[i]);n.acabamento=cl(1-b/260-Math.max(0,sd-.04)*2.2);if(b>70)N.push('Dá para ver marcas de suporte.');if(sd>.18)N.push('Lixou demais e perdeu detalhe.');
   const wet=B.mean(m,i=>F.wet[i]);const under=B.mean(m,i=>cl(1-F.cure[i]/.7)),over=B.mean(m,i=>cl((F.cure[i]-1.5)*1.5));n.cura=cl(1-wet*1.4-under*1.2-over*.8);if(wet>.15)N.push('Sobrou resina sem lavar, está pegajosa.');if(under>.2)N.push('Cura incompleta: a peça está mole.');if(over>.2)N.push('Cura em excesso amarelou a resina.');
   const pl=B.mean(m,i=>cl(1-F.prim[i]/.45)),ph=B.mean(m,i=>cl((F.prim[i]-1.4)*1.6));n.primer=cl(1-pl*1.1-ph*.9);if(pl>.25)N.push('Faltou primer: a tinta vai descascar.');if(ph>.2)N.push('Primer grosso demais escondeu detalhes.');
-  let sw=0,sa=0,ct=0,cv=0;const used=new Set();for(const k in ps){const p=ps[k],w=Math.sqrt(p.t),al=o?.cores?.[k];ct+=p.t;cv+=p.cov;for(const c in p.c)if(p.c[c]>p.t*.25)used.add(c);let v;if(al){v=(p.c[al]||0)/p.t;if(v<.6)N.push(MODELS[j.modelo].partes[k][0]+': pedi '+PAINT[al].nome.toLowerCase()+'.')}
-    else if(o?.tema){let g=0;for(const c in p.c)if(THEMES[o.tema].ok.includes(c))g+=p.c[c];v=g/p.t}else{const best=Math.max(0,...Object.values(p.c));v=(p.cov*.4+best*.6)/p.t}const ww=k==='base'&&!al?w*.5:w;sw+=ww;sa+=ww*cl(v/.92)}
+  let sw=0,sa=0,ct=0,cv=0;const used=new Set();for(const k in ps){const p=ps[k],w=Math.sqrt(p.t),al=o?.cores?.[k];ct+=p.t;cv+=p.cov;for(const c in p.c)if(p.c[c]>p.t*.25)used.add(c);let v;if(al){v=Mix.soma(p.c,al)/p.t;if(v<.6)N.push(MODELS[j.modelo].partes[k][0]+': pedi '+PAINT[al].nome.toLowerCase()+'.')}
+    else if(o?.tema){let g=0;for(const c in p.c)if(THEMES[o.tema].ok.includes(PAINT[c].prox||c))g+=p.c[c];v=g/p.t}else{const best=Math.max(0,...Object.values(p.c));v=(p.cov*.4+best*.6)/p.t}const ww=k==='base'&&!al?w*.5:w;sw+=ww;sa+=ww*cl(v/.92)}
   n.pintura=sa/sw;if(o?.tema){if(used.size<3){n.pintura*=.8;N.push('Queria mais variedade de cores.')}if(n.pintura<.6)N.push('Fugiu do clima que eu pedi: '+THEMES[o.tema].nome+'.')}if(cv/ct<.85)N.push('Ficaram partes sem tinta.');
   const sh=B.mean(m,i=>F.sh[i]),hl=B.mean(m,i=>F.hl[i]);n.tecnica=cl(sh*1.1)*.5+cl(hl*1.3)*.5;if(sh<.2&&hl<.2&&cv/ct>.7)N.push('Faltou sombra e luz para dar volume.');
   const q=(.5+.5*cl(n.pintura/.7))*100*(n.impressao*.1+n.acabamento*.14+n.cura*.1+n.primer*.1+n.pintura*.42+n.tecnica*.14);return{n,q:Math.round(q),notas:N,sh,hl}},

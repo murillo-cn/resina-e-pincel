@@ -32,7 +32,7 @@ const W=(()=>{
  // potes de tinta
  const rack=new T.Group();rack.position.set(4.9,0,-2.7);rack.rotation.y=-.25;room.add(rack);
  for(let j=0;j<3;j++)add(rack,box(4.3,.12+j*.55,.75),M('#d59c66',.6),0,(.12+j*.55)/2,-j*.75);
- const pots={};PAINTS.forEach((p,i)=>{const x=-1.8+(i%6)*.72,r=Math.floor(i/6),g=new T.Group();g.position.set(x,.12+r*.55,-r*.75);add(g,cyl(.22,.22,.4),M(p.hex,.35,p.metal?.7:0),0,.2);add(g,cyl(.2,.23,.18),M('#f4f4ee',.4),0,.49);rack.add(g);pots[p.id]=g});
+ const pots={};Mix.loja().forEach((p,i)=>{const x=-1.8+(i%6)*.72,r=Math.floor(i/6),g=new T.Group();g.position.set(x,.12+r*.55,-r*.75);add(g,cyl(.22,.22,.4),M(p.hex,.35,p.metal?.7:0),0,.2);add(g,cyl(.2,.23,.18),M('#f4f4ee',.4),0,.49);rack.add(g);pots[p.id]=g});
  // computador
  const pc=new T.Group();pc.position.set(-12.2,0,-2.3);pc.rotation.y=.42;room.add(pc);add(pc,box(4,2.7,.22),M('#22282b',.4),0,2.2);add(pc,box(.5,1,.3),M('#22282b',.4),0,.5,-.1);add(pc,cyl(.9,.9,.1),M('#22282b',.4),0,.05,-.1);
  const scr=tex(400,260,(g,w,h)=>{g.fillStyle='#0e2b38';g.fillRect(0,0,w,h);g.strokeStyle='#2b7486';for(let i=0;i<14;i++){g.beginPath();g.moveTo(200+(i-7)*14,120);g.lineTo(200+(i-7)*52,h);g.stroke()}g.fillStyle='#ff6a3c';g.beginPath();g.arc(200,130,48,0,7);g.fill();g.fillStyle='#ffcfae';for(let i=0;i<7;i++)g.fillRect(158+i*13,172,3,50);g.fillStyle='#f6faf7';g.font='bold 22px sans-serif';g.fillText('Fatiador',16,32);g.fillStyle='#ffc62e';g.fillRect(290,216,92,28)});

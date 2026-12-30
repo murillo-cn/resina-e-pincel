@@ -1,7 +1,7 @@
 // Bancada: um único motor de "campos por vértice" serve para lavar, curar, lixar, passar primer e pintar.
 const B=(()=>{
  const T=W.T,{V,spin,tilt,extra,cork}=W,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x;
- const lp=PAINTS.map(p=>W.lin(p.hex)),PRIM={cinza:W.lin('#8b8f93'),preto:W.lin('#242327'),branco:W.lin('#e9e7e0')};
+ const lp=id=>PAINT[id].lin||(PAINT[id].lin=W.lin(PAINT[id].hex)),PRIM={cinza:W.lin('#8b8f93'),preto:W.lin('#242327'),branco:W.lin('#e9e7e0')};
  const F_N=['wet','cure','bump','sand','prim','cov','pur','sh','hl','r','g','b'],P_N=['cov','pur','sh','hl','r','g','b'];
  const S={job:null,mesh:null,m:null,stage:null,paint:'azul',tec:'base',size:0,air:false,mask:false,maskReg:-1,down:false,undo:[],sticks:[],auto:null,hover:null};
  const fields=n=>{const F={pid:new Uint8Array(n).fill(255)};for(const k of F_N)F[k]=new Float32Array(n);F.wet.fill(1);return F};
@@ -45,7 +45,7 @@ const B=(()=>{
  const eq=k=>EQUIP[k].niveis[G.eq[k]];
  const tool=()=>{const s=S.stage;if(s==='suportes')return'alicate';if(s==='lavar')return'escova';if(s==='curar')return'uv';if(s==='lixar')return G.eq.lixadeira?'retifica':'lixa';if(s==='primer')return S.air?'aero':'spray';if(s==='pintar')return S.air&&S.tec==='base'?'aero':'pincel'};
  function radius(){const s=S.stage;if(s==='lavar')return .34;if(s==='curar')return .55;if(s==='lixar')return eq('lixadeira').r;if(s==='primer')return .46;if(S.air&&S.tec==='base'){const a=eq('aerografo');return S.size&&a.fino?a.fino:a.r}const t=eq('pincel').tam;return t[Math.min(S.size,t.length-1)]*(S.tec==='base'?1:1.25)}
- function setTool(){const t=tool();for(const k in tools)tools[k].visible=false;ring.visible=false;S.t=t;const p=tools[t]?.userData.p;if(p)p.material.color.copy(S.stage==='primer'?PRIM[S.job.primCor||'cinza']:S.tec==='shade'?W.lin('#2a1b12'):S.tec==='luz'?W.lin('#fff6df'):lp[PAINT[S.paint].i])}
+ function setTool(){const t=tool();for(const k in tools)tools[k].visible=false;ring.visible=false;S.t=t;const p=tools[t]?.userData.p;if(p)p.material.color.copy(S.stage==='primer'?PRIM[S.job.primCor||'cinza']:S.tec==='shade'?W.lin('#2a1b12'):S.tec==='luz'?W.lin('#fff6df'):lp(S.paint))}
  // raios
  const rc=new T.Raycaster(),nd=new T.Vector2(),o=new T.Vector3(),d=new T.Vector3(),im=new T.Matrix4(),wp=new T.Vector3(),wn=new T.Vector3();
  function cast(px,py){nd.set(px/W.cv.clientWidth*2-1,1-py/W.cv.clientHeight*2);rc.setFromCamera(nd,W.cam);if(!S.mesh)return null;S.mesh.updateWorldMatrix(true,false);im.copy(S.mesh.matrixWorld).invert();o.copy(rc.ray.origin).applyMatrix4(im);d.copy(rc.ray.direction).transformDirection(im);const h=S.m.ray(o,d);if(h)h.d=d.clone();return h}
@@ -57,7 +57,7 @@ const B=(()=>{
   else if(s==='curar')f=(i,q)=>{F.cure[i]=Math.min(2.4,F.cure[i]+dt*1.5*(1-q*q)*(1-F.wet[i]*.7))};
   else if(s==='lixar'){const v=eq('lixadeira').v*(S.job.resina==='pro'?1.2:1);f=(i,q)=>{if(F.bump[i]>.02)F.bump[i]=Math.max(0,F.bump[i]-dt*v*(1-q*.5));else F.sand[i]=Math.min(1,F.sand[i]+dt*(S.job.resina==='pro'?.12:.3)*(1-q))}}
   else if(s==='primer')f=(i,q)=>{F.prim[i]=Math.min(2.2,F.prim[i]+dt*(S.air?2.6:3.1)*(1-q)*(1-q*.3)*(cl(F.cure[i]+.25))*(1-F.wet[i]*.6))};
-  else{const id=PAINT[S.paint].i,c=lp[id],air=S.air&&S.tec==='base',mk=S.mask&&G.eq.mascara?S.maskReg:-1,firm=eq('pincel').firme&&!air;
+  else{const id=PAINT[S.paint].i,c=lp(S.paint),air=S.air&&S.tec==='base',mk=S.mask&&G.eq.mascara?S.maskReg:-1,firm=eq('pincel').firme&&!air;
    f=(i,q)=>{const rg=m.reg[i];if(mk>=0&&rg!==mk)return;let a=air?dt*4.2*(1-q)*(1-q):dt*17*cl((1-q)*4);if(firm&&rg!==h.r)a*=.12;a*=.22+.78*cl(F.prim[i]*1.4);a=cl(a);
     if(S.tec==='shade')F.sh[i]=Math.min(1,F.sh[i]+a*.45);else if(S.tec==='luz')F.hl[i]=Math.min(1,F.hl[i]+a*.35);
     else{if(F.cov[i]<.03){F.r[i]=c.r;F.g[i]=c.g;F.b[i]=c.b}else{F.r[i]+=(c.r-F.r[i])*a;F.g[i]+=(c.g-F.g[i])*a;F.b[i]+=(c.b-F.b[i])*a}F.cov[i]+=(1-F.cov[i])*a;
