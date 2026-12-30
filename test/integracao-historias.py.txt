@@ -1,0 +1,39 @@
+exec(open('/tmp/p.py').read().split("sub('js/world.js'")[0])
+sub('index.html',('<script src="js/models.js"></script>','<script src="js/models.js"></script><script src="js/historias.js"></script>'),("O jogador aceita pedidos,","O jogador aceita pedidos de clientes com histórias em capítulos,"))
+sub('js/data.js',("['Nádia','arquiteta detalhista',70]","['Nádia','arquiteta detalhista',70],\n ['Jonas','mestra na faculdade',48],['Marta','monta dioramas',57],['Davi','joga wargame aos sábados',52],['Iara','troca miniaturas por correio',44]"))
+sub('js/game.js',("mix:[],contas:[]","mix:[],arco:{},contas:[]"),
+ ("criar(tut){const cli=tut?CLIENTS[8]:pick(CLIENTS.filter(c=>c.exig<52+G.rep*.7)),mod=tut?'slime':pick","criar(){const cli=pick(CLIENTS.filter(c=>c.exig<52+G.rep*.7&&!Hist.ocupado(c.i))),tut=false,mod=pick"),
+ ("(o.tom?1.15:1)","(o.tom?1.15:1)*(Hist.fiel(cli.i)?1.1:1)"),
+ (";if(tut)o.cores={corpo:'azul',olhos:'branco',coroa:'amarelo'};",";"),
+ ("recusar(id){","recusar(id){const o=G.ofertas.find(o=>o.id===id);Hist.adia(o,2);"),
+ ("this.grana(val,'Entrega: '+MODELS[o.modelo].nome);","const arc=Hist.entrega(o,h,atraso);this.grana(val,'Entrega: '+MODELS[o.modelo].nome);"),
+ ("atraso,o,fala:pick(FALAS[h])}","atraso,o,arc,fala:arc?arc.fala:pick(FALAS[h])}"),
+ ("G.ofertas=[];\n","G.ofertas.forEach(o=>Hist.adia(o,1));G.ofertas=[];\n"),
+ ("G.jobs.forEach(j=>{if(j.pedido===o.id)","Hist.furou(o);G.jobs.forEach(j=>{if(j.pedido===o.id)"),
+ ("G.ofertas.push(this.criar())","G.ofertas.push(Hist.proxima()||this.criar())"),
+ ("Math.random()<.05+G.rep/900)","Math.random()<(.05+G.rep/900)*(G.parceria?2:1))"))
+sub('js/ui.js',("[0,1,5,2,3,4,1,2,0,3,4,0][i]]","[0,1,5,2,3,4,1,2,0,3,4,0][i>11?(i+2)%12:i]]"),("[0,1,2,3,0,4,5,2,3,4,0,1][i]","[0,1,2,3,0,4,5,2,3,4,0,1][i>11?(i+3)%12:i]"),
+ ('<svg viewBox="0 0 200 200" class="rosto"','<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" class="rosto"'),
+ ("if(t==='pedidos'){h=`<h2>Balcão de pedidos</h2>`+(","if(t==='pedidos'){h=`<h2>Balcão de pedidos</h2><div class=\"tabs\"><button aria-pressed=\"${UI.abaP!=='gente'}\" data-a=\"abap:fila\">Pedidos</button><button aria-pressed=\"${UI.abaP==='gente'}\" data-a=\"abap:gente\">Histórias</button></div>`;if(UI.abaP==='gente')h+=UI.gente();else h+=("),
+ ("return`<article class=\"cli\">${rosto(o.cli)}<div><h4>${c.nome}</h4><p class=\"mini\">${c.bio}</p><p>Quero","return`<article class=\"cli ${o.arc?'arc':''}\">${rosto(o.cli)}<div><h4>${c.nome}</h4><p class=\"mini\">${o.arc?`História, capítulo ${o.cap+1} de ${Hist.de(o.cli).caps.length}`:c.bio+(Hist.fiel(o.cli)?', cliente fiel':'')}</p>${o.fala?`<p class=\"fala\">“${o.fala}”</p>`:''}<p>Quero"),
+ ("para ${CLIENTS[o.cli].nome}<p class=\"mini ${l<1","para ${CLIENTS[o.cli].nome}${o.arc?` <span class=\"cap\">capítulo ${o.cap+1}</span>`:''}<p class=\"mini ${l<1"),
+ (" // paleta de mistura\n",""" gente(){const vis=ARCOS.filter(a=>G.arco[a.id]?.log.length||G.pedidos.some(o=>o.arc===a.id)||G.ofertas.some(o=>o.arc===a.id)),fal=ARCOS.length-vis.length;
+  return(vis.length?`<div class="cards">${vis.map(a=>{const e=Hist.est(a),c=a.caps[e.cap],t=Hist.trava(a),cl=CLIENTS[a.cli],pk=c&&PACKS.find(p=>p.modelos.includes(c.mod));
+   return`<article class="cli arc">${rosto(a.cli,e.log.at(-1)?.h||'gostou')}<div><h4>${cl.nome}</h4><p class="mini">${cl.bio}</p><ol class="caps">${a.caps.map((x,i)=>{const l=e.log[i];return`<li class="${l?l.h:''}">${l?`${MODELS[x.mod].nome}: ${{amou:'amou',gostou:'gostou',odiou:'não gostou'}[l.h]}, dia ${l.dia}`:i===e.cap&&t==='aberto'?MODELS[x.mod].nome+': com você agora':'Ainda por vir'}</li>`}).join('')}</ol><p>${e.fim?(e.fim==='bom'?a.fim:a.fimRuim):{aberto:'Está esperando por você.',rep:`Volta quando sua reputação chegar a ${c.rep}. Hoje: ${Math.round(G.rep)}.`,pack:`Vai pedir algo do pacote ${pk.nome}, que você ainda não tem.`,dia:'Volta nos próximos dias.'}[t]||'Pode aparecer a qualquer momento.'}</p></div></article>`}).join('')}</div>`:'<p>Ninguém contou nada ainda.</p>')+(fal?`<p class="mini">${fal} ${fal>1?'pessoas ainda não apareceram':'pessoa ainda não apareceu'}. Reputação e pacotes novos atraem gente.</p>`:'')},
+ mural(){W.mural(ARCOS.filter(a=>G.arco[a.id]?.fim==='bom').map(a=>rosto(a.cli,'amou')))},
+ // paleta de mistura
+"""),
+ ("${{amou:'Amou!',gostou:'Gostou',odiou:'Não gostou'}[r.h]}</h2>","${CLIENTS[r.o.cli].nome} ${{amou:'amou!',gostou:'gostou',odiou:'não gostou'}[r.h]}</h2>${r.arc?`<p class=\"mini\">Capítulo ${r.arc.cap} de ${r.arc.n}</p>`:''}"),
+ ("20% a menos.</p>':''}<button class=\"ok\" data-a=\"fecha\">Próximo cliente</button>","20% a menos.</p>':''}${r.arc?.fim?`<section class=\"epi\"><h3>${r.arc.bom?'Final feliz':'Fim da história'}</h3><p>${r.arc.fim}</p>${r.arc.premio?`<ul class=\"obs\">${r.arc.premio.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}</section>`:''}<button class=\"ok\" data-a=\"fecha\">Próximo cliente</button>"),
+ ("case'mistura':UI.abrir","case'abap':UI.abaP=x;UI.modal();break;case'mistura':UI.abrir"),
+ ("UI.shelf();UI.equip();UI.fecharModal()","UI.shelf();UI.equip();UI.mural();UI.fecharModal()"),
+ ("G.ofertas=[Jogo.criar(true)]","G.arcoDia=1;G.ofertas=[Hist.oferta(ARCOS[0])]"),
+ ("setTimeout(()=>UI.shelf(),50)","setTimeout(()=>{UI.shelf();UI.mural()},50)"))
+sub('js/world.js',(" // computador\n",""" // mural: retratos de quem teve final feliz
+ const mur=new T.Group();mur.position.set(8.9,9.6,-6.3);room.add(mur);
+ function mural(svgs){mur.clear();svgs.forEach((s,i)=>{const g=new T.Group();g.position.set(i%3*1.95,-Math.floor(i/3)*2.15,0);g.rotation.z=[.03,-.04,.02,-.02,.05,-.03][i%6];add(g,box(1.7,1.9,.08),M('#f6f2e6',.7));add(g,cyl(.09,.09,.14),M('#ff5a2b',.4),0,.86,.06,1.57);const im=new Image();im.onload=()=>{const c=tex(256,256,x=>x.drawImage(im,0,0,256,256)),p=add(g,new T.PlaneGeometry(1.45,1.45),new T.MeshStandardMaterial({map:c,roughness:.6}),0,.05,.05);p.castShadow=false};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);mur.add(g)})}
+ // computador
+"""),("miniMesh,frame,","miniMesh,mural,frame,"))
+s=open('css/style.css').read();s=s.replace("#toasts{",""".arc{box-shadow:inset 0 0 0 3px var(--ama)}.cli .fala{font-size:17px;margin:8px 0}.cap{background:var(--ama);color:#2b1d00;font-size:13px;border-radius:6px;padding:2px 7px;white-space:nowrap}.caps{margin:8px 0;padding-left:22px;font-size:15px;color:var(--mudo)}.caps .amou{color:#126a45;font-weight:700}.caps .gostou{color:var(--tinta)}.caps .odiou{color:#b3230f}.epi{background:var(--ama);color:#2b1d00;border-radius:14px;padding:14px 16px;margin:14px 0}.epi h3{margin:0 0 4px;font-size:20px}
+#toasts{""",1);open('css/style.css','w').write(s)
+s=open('README.md').read().replace("- `js/models.js`","- `js/historias.js`: clientes com história, capítulos e finais\n- `js/models.js`").replace("`node test/mistura.js /tmp x`","`node test/mistura.js /tmp x`, `node test/historias.js /tmp h`");open('README.md','w').write(s)

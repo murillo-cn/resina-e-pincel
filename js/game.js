@@ -13,7 +13,7 @@ const Jogo={
  semLuz(){return this.corte('luz')},
  grana(v,why){G.din+=v;if(v>0)G.hoje.ganho+=v;else G.hoje.gasto-=v;G.hist.unshift([G.dia,why,Math.round(v)]);G.hist.length=Math.min(G.hist.length,40)},
  // pedidos
- criar(tut){const cli=tut?CLIENTS[8]:pick(CLIENTS.filter(c=>c.exig<52+G.rep*.7)),mod=tut?'slime':pick(this.modelos()),M=MODELS[mod],livre=!tut&&Math.random()<.27,o={id:G.seq++,cli:cli.i,modelo:mod,exig:cli.exig,cores:{},tema:null};
+ criar(tut){const cli=tut?CLIENTS[8]:pick(CLIENTS.filter(c=>c.exig<52+G.rep*.7)),mod=pick(this.modelos()),M=MODELS[mod],livre=!tut&&Math.random()<.27,o={id:G.seq++,cli:cli.i,modelo:mod,exig:cli.exig,cores:{},tema:null};
   if(livre)o.tema=pick(Object.keys(THEMES));else{const ks=Object.keys(M.partes).filter(k=>k!=='base'),n=tut?3:Math.max(2,Math.round(ks.length*R(.55,1)));const sh=ks.slice().sort(()=>Math.random()-.5).slice(0,n);
    for(const k of ks)if(tut||sh.includes(k)){let c=M.partes[k][1];const own=c.filter(x=>Mix.tem(x));if(own.length&&Math.random()<.75)c=own;o.cores[k]=pick(c)}if(tut)o.cores={corpo:'azul',olhos:'branco',coroa:'amarelo'};
    // às vezes o cliente quer um tom que só sai de mistura, e paga mais por isso

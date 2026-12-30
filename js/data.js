@@ -75,7 +75,8 @@ const CLIENTS=[
  ['Bento','joga RPG com os primos',42],['Dona Célia','avó que mestra aos domingos',50],['Tainá','coleciona chefões',64],
  ['Rafa','monta exércitos inteiros',55],['Ícaro','pinta também, repara em tudo',74],['Lia','quer um presente',46],
  ['Seu Osvaldo','dono de luderia',60],['Mirela','streamer de campanha',66],['Caio','primeira miniatura da vida',38],
- ['Yumi','jurada de concurso',80],['Téo','adora monstros',50],['Nádia','arquiteta detalhista',70]
+ ['Yumi','jurada de concurso',80],['Téo','adora monstros',50],['Nádia','arquiteta detalhista',70],
+ ['Jonas','mestra na faculdade',48],['Marta','monta dioramas',57],['Davi','joga wargame aos sábados',52],['Iara','troca miniaturas por correio',44]
 ].map(([nome,bio,exig],i)=>({nome,bio,exig,i}));
 const FALAS={
  amou:['Ficou melhor do que eu imaginei! Fica com o troco.','Minha mesa vai surtar. Toma, isto é por fora.','Que acabamento! Você merece uma gorjeta.'],
